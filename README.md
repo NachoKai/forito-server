@@ -86,7 +86,9 @@ This repository is a NestJS API. Vercel detects `src/main.ts` and deploys the ap
 
 After that, every push to `main` creates a new production deployment and every pull request gets a preview URL.
 
-Health check: `https://<your-project>.vercel.app/api/health`
+Production URL: https://forito-server.vercel.app
+
+Health check: https://forito-server.vercel.app/api/health
 
 ## Environment Variables
 
