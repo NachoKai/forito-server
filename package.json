@@ -4,6 +4,9 @@
   "description": "Forito server - A place where you can spit out your ideas",
   "author": "Nacho Caiafa",
   "license": "ISC",
+  "engines": {
+    "node": ">=20 <25"
+  },
   "scripts": {
     "build": "nest build",
     "format": "prettier --write \"src/**/*.{js,ts,json,md}\"",

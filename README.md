@@ -68,6 +68,26 @@ To run tests with coverage
   yarn test:cov
 ```
 
+## Deploy on Vercel
+
+This repository is a NestJS API. Vercel detects `src/main.ts` and deploys the app as one serverless function.
+
+1. Push this repository to GitHub (`NachoKai/forito-server`).
+2. Go to [vercel.com/new](https://vercel.com/new), import the repository and click **Deploy**.
+3. In **Settings → Environment Variables**, add:
+   - `MONGODB_URI` - MongoDB connection string (in MongoDB Atlas, allow access from any IP: `0.0.0.0/0`)
+   - `SECRET` - JWT secret key
+   - `SALT` - Bcrypt salt rounds (default: 12)
+   - `NODE_ENV` = `production`
+   - `CORS_ORIGIN` - URL of your frontend (for example `https://forito.vercel.app`)
+   - `THROTTLE_TTL` - Rate limit time window in seconds (default: 60)
+   - `THROTTLE_LIMIT` - Rate limit max requests per window (default: 100)
+4. Redeploy after adding the variables.
+
+After that, every push to `main` creates a new production deployment and every pull request gets a preview URL.
+
+Health check: `https://<your-project>.vercel.app/api/health`
+
 ## Environment Variables
 
 To run this project, you will need to add the following environment variables to your .env file
