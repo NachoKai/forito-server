@@ -14,7 +14,7 @@ export class User {
   @Prop({ required: true, unique: true, type: String })
   email: string;
 
-  @Prop({ required: true, type: String })
+  @Prop({ required: true, type: String, select: false })
   password: string;
 
   @Prop({ type: Date })

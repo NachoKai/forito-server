@@ -1,4 +1,9 @@
-import { Injectable, UnauthorizedException, ConflictException } from "@nestjs/common";
+import {
+  Injectable,
+  UnauthorizedException,
+  ConflictException,
+  BadRequestException,
+} from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
 import { InjectModel } from "@nestjs/mongoose";
@@ -32,10 +37,13 @@ export class AuthService {
 
   async login(loginDto: LoginDto) {
     const { email, password } = loginDto;
-    const existingUser = await this.userModel.findOne({ email: { $eq: email } }).lean();
+    const existingUser = await this.userModel
+      .findOne({ email: { $eq: email } })
+      .select("+password")
+      .lean();
 
     if (!existingUser) {
-      throw new UnauthorizedException("User doesn't exist.");
+      throw new UnauthorizedException("Invalid credentials.");
     }
 
     const isPasswordCorrect = await bcrypt.compare(password, existingUser.password);
@@ -66,7 +74,7 @@ export class AuthService {
     }
 
     if (password !== confirmPassword) {
-      throw new UnauthorizedException("Passwords don't match.");
+      throw new BadRequestException("Passwords don't match.");
     }
 
     const salt = Number(this.configService.get<string>("SALT")) || 12;
