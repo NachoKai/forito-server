@@ -6,7 +6,6 @@ import helmet from "helmet";
 import { AppModule } from "./app.module";
 import { AllExceptionsFilter } from "./common/filters/all-exceptions.filter";
 import { LoggingInterceptor } from "./common/interceptors/logging.interceptor";
-import { SuccessInterceptor } from "./common/interceptors/success.interceptor";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -38,7 +37,6 @@ async function bootstrap() {
   );
 
   app.useGlobalFilters(new AllExceptionsFilter());
-  app.useGlobalInterceptors(new SuccessInterceptor());
 
   if (!isProduction) {
     app.useGlobalInterceptors(new LoggingInterceptor());
