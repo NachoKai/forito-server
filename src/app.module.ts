@@ -7,6 +7,7 @@ import { APP_GUARD } from "@nestjs/core";
 import { PostsModule } from "./posts/posts.module";
 import { UsersModule } from "./users/users.module";
 import { AuthModule } from "./auth/auth.module";
+import { UploadsModule } from "./uploads/uploads.module";
 import { HealthController } from "./common/health.controller";
 
 @Module({
@@ -40,6 +41,7 @@ import { HealthController } from "./common/health.controller";
     PostsModule,
     UsersModule,
     AuthModule,
+    UploadsModule,
   ],
   controllers: [HealthController],
   providers: [
