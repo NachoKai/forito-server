@@ -82,10 +82,9 @@ This repository is a NestJS API. Vercel detects `src/main.ts` and deploys the ap
    - `CORS_ORIGIN` - URL of your frontend (for example `https://forito.vercel.app`)
    - `THROTTLE_TTL` - Rate limit time window in seconds (default: 60)
    - `THROTTLE_LIMIT` - Rate limit max requests per window (default: 100)
-   - `B2_KEY_ID` - Backblaze B2 application key ID
-   - `B2_APPLICATION_KEY` - Backblaze B2 application key
-   - `B2_BUCKET_ID` - Backblaze B2 bucket ID
-   - `B2_BUCKET_NAME` - Backblaze B2 bucket name (bucket must be public)
+   - `IMAGEKIT_PUBLIC_KEY` - ImageKit public key
+   - `IMAGEKIT_PRIVATE_KEY` - ImageKit private key
+   - `IMAGEKIT_URL_ENDPOINT` - ImageKit URL endpoint (for example `https://ik.imagekit.io/your_id`)
 4. Redeploy after adding the variables.
 
 After that, every push to `main` creates a new production deployment and every pull request gets a preview URL.
@@ -104,14 +103,13 @@ To run this project, you will need to add the following environment variables to
 `SALT` - Bcrypt salt rounds (default: 12)
 `THROTTLE_TTL` - Rate limit time window in seconds (default: 60)
 `THROTTLE_LIMIT` - Rate limit max requests per window (default: 100)
-`B2_KEY_ID` - Backblaze B2 application key ID
-`B2_APPLICATION_KEY` - Backblaze B2 application key
-`B2_BUCKET_ID` - Backblaze B2 bucket ID
-`B2_BUCKET_NAME` - Backblaze B2 bucket name
+`IMAGEKIT_PUBLIC_KEY` - ImageKit public key
+`IMAGEKIT_PRIVATE_KEY` - ImageKit private key
+`IMAGEKIT_URL_ENDPOINT` - ImageKit URL endpoint
 
 ## Image Uploads
 
-Images are stored in a Backblaze B2 bucket. Send a `multipart/form-data` request with the field `file` to `POST /api/uploads` and a valid `Authorization: Bearer <token>` header. The response is `{ url, name, id }`. Pass that object as `selectedFile` when you create or update a post.
+Images are stored in ImageKit. Send a `multipart/form-data` request with the field `file` to `POST /api/uploads` and a valid `Authorization: Bearer <token>` header. The response is `{ url, name, id }`. Pass that object as `selectedFile` when you create or update a post.
 
 ## Tech Stack
 
