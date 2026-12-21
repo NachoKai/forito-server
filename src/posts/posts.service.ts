@@ -5,7 +5,7 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
-import { Model, Types } from "mongoose";
+import { FilterQuery, Model, Types } from "mongoose";
 
 import { Post, PostDocument } from "./schemas/post.schema";
 import { CreatePostDto } from "./dto/create-post.dto";
@@ -17,21 +17,32 @@ import { escapeRegExp } from "../utils/escapeRegExp";
 export class PostsService {
   constructor(@InjectModel(Post.name) private postModel: Model<PostDocument>) {}
 
-  async getAllPosts() {
-    const posts = await this.postModel.find().sort({ _id: -1 }).lean();
+  private visibilityFilter(userId?: string): FilterQuery<PostDocument> {
+    if (!userId) {
+      return { privacy: { $ne: "private" } };
+    }
+
+    return {
+      $or: [{ privacy: { $ne: "private" } }, { privacy: "private", creator: userId }],
+    };
+  }
+
+  async getAllPosts(userId?: string) {
+    const posts = await this.postModel.find(this.visibilityFilter(userId)).sort({ _id: -1 }).lean();
     return {
       data: posts,
       count: posts?.length,
     };
   }
 
-  async getPosts(page: number) {
+  async getPosts(page: number, userId?: string) {
     const POSTS_LIMIT = 6;
     const startIndex = (Number(page) - 1) * POSTS_LIMIT;
+    const filter = this.visibilityFilter(userId);
 
     const [total, posts] = await Promise.all([
-      this.postModel.countDocuments({}),
-      this.postModel.find().sort({ _id: -1 }).limit(POSTS_LIMIT).skip(startIndex).lean(),
+      this.postModel.countDocuments(filter),
+      this.postModel.find(filter).sort({ _id: -1 }).limit(POSTS_LIMIT).skip(startIndex).lean(),
     ]);
 
     return {
@@ -42,7 +53,7 @@ export class PostsService {
     };
   }
 
-  async getPostsBySearch(searchQuery?: string, tags?: string) {
+  async getPostsBySearch(searchQuery?: string, tags?: string, userId?: string) {
     if (!searchQuery && !tags) {
       return { data: [] };
     }
@@ -51,19 +62,22 @@ export class PostsService {
     const title = searchQuery ? new RegExp(safeSearchQuery, "i") : null;
     const posts = await this.postModel
       .find({
-        $or: [{ title }, { tags: { $in: tags?.split(",") || [] } }],
+        $and: [
+          this.visibilityFilter(userId),
+          { $or: [{ title }, { tags: { $in: tags?.split(",") || [] } }] },
+        ],
       })
       .lean();
 
     return { data: posts };
   }
 
-  async getPost(id: string) {
+  async getPost(id: string, userId?: string) {
     if (!id.match(/^[0-9a-fA-F]{24}$/)) {
       throw new BadRequestException("Invalid post ID");
     }
 
-    const post = await this.postModel.findById(id).lean();
+    const post = await this.postModel.findOne({ _id: id, ...this.visibilityFilter(userId) }).lean();
     if (!post) {
       throw new NotFoundException("Post not found");
     }
@@ -82,7 +96,7 @@ export class PostsService {
     return newPost;
   }
 
-  async updatePost(id: string, updatePostDto: UpdatePostDto) {
+  async updatePost(id: string, updatePostDto: UpdatePostDto, userId?: string) {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException("No post found.");
     }
@@ -104,7 +118,9 @@ export class PostsService {
       updatedAt: new Date().toISOString(),
     };
 
-    const post = await this.postModel.findByIdAndUpdate(id, updatedPost, { new: true }).lean();
+    const post = await this.postModel
+      .findOneAndUpdate({ _id: id, ...this.visibilityFilter(userId) }, updatedPost, { new: true })
+      .lean();
     if (!post) {
       throw new NotFoundException("Post not found");
     }
@@ -112,12 +128,14 @@ export class PostsService {
     return updatedPost;
   }
 
-  async deletePost(id: string) {
+  async deletePost(id: string, userId?: string) {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException("No post found.");
     }
 
-    const post = await this.postModel.findByIdAndDelete(id).lean();
+    const post = await this.postModel
+      .findOneAndDelete({ _id: id, ...this.visibilityFilter(userId) })
+      .lean();
     if (!post) {
       throw new NotFoundException("Post not found");
     }
@@ -134,10 +152,7 @@ export class PostsService {
       throw new BadRequestException("No post found.");
     }
 
-    let post;
-    if (id.match(/^[0-9a-fA-F]{24}$/)) {
-      post = await this.postModel.findById(id).lean();
-    }
+    const post = await this.postModel.findOne({ _id: id, ...this.visibilityFilter(userId) }).lean();
 
     if (!post) {
       throw new BadRequestException("Post not found.");
@@ -165,10 +180,7 @@ export class PostsService {
       throw new BadRequestException("No post found.");
     }
 
-    let post;
-    if (id.match(/^[0-9a-fA-F]{24}$/)) {
-      post = await this.postModel.findById(id).lean();
-    }
+    const post = await this.postModel.findOne({ _id: id, ...this.visibilityFilter(userId) }).lean();
 
     if (!post) {
       throw new BadRequestException("Post not found.");
@@ -187,11 +199,8 @@ export class PostsService {
     return updatedPost;
   }
 
-  async addComment(id: string, addCommentDto: AddCommentDto) {
-    let post;
-    if (id.match(/^[0-9a-fA-F]{24}$/)) {
-      post = await this.postModel.findById(id).lean();
-    }
+  async addComment(id: string, addCommentDto: AddCommentDto, userId?: string) {
+    const post = await this.postModel.findOne({ _id: id, ...this.visibilityFilter(userId) }).lean();
 
     if (!post) {
       throw new NotFoundException("Post not found.");
@@ -203,11 +212,8 @@ export class PostsService {
     return updatedPost;
   }
 
-  async deleteComment(id: string, commentId: string) {
-    let post;
-    if (id.match(/^[0-9a-fA-F]{24}$/)) {
-      post = await this.postModel.findById(id).lean();
-    }
+  async deleteComment(id: string, commentId: string, userId?: string) {
+    const post = await this.postModel.findOne({ _id: id, ...this.visibilityFilter(userId) }).lean();
 
     if (!post) {
       throw new NotFoundException("Post not found.");
@@ -220,13 +226,21 @@ export class PostsService {
     return updatedPost;
   }
 
-  async getPostsByCreator(creatorId: string) {
-    const posts = await this.postModel.find({ creator: { $eq: creatorId } }).lean();
+  async getPostsByCreator(creatorId: string, userId?: string) {
+    const posts = await this.postModel
+      .find({
+        $and: [{ creator: { $eq: creatorId } }, this.visibilityFilter(userId)],
+      })
+      .lean();
     return { data: posts, count: posts?.length };
   }
 
   async getSavedPosts(userId: string) {
-    const posts = await this.postModel.find({ saves: { $eq: userId } }).lean();
+    const posts = await this.postModel
+      .find({
+        $and: [{ saves: { $eq: userId } }, this.visibilityFilter(userId)],
+      })
+      .lean();
     return { data: posts, count: posts?.length };
   }
 }

@@ -14,7 +14,7 @@ export class Post {
   @Prop({ type: String })
   name?: string;
 
-  @Prop({ type: String })
+  @Prop({ type: String, default: "public" })
   privacy?: string;
 
   @Prop({ type: String })

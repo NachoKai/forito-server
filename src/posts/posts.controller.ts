@@ -17,6 +17,7 @@ import { CreatePostDto } from "./dto/create-post.dto";
 import { UpdatePostDto } from "./dto/update-post.dto";
 import { AddCommentDto } from "./dto/add-comment.dto";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
+import { OptionalJwtAuthGuard } from "../auth/guards/optional-jwt-auth.guard";
 import { CurrentUser } from "../auth/decorators/user.decorator";
 
 @Controller("posts")
@@ -24,18 +25,25 @@ export class PostsController {
   constructor(private readonly postsService: PostsService) {}
 
   @Get("top")
-  getAllPosts() {
-    return this.postsService.getAllPosts();
+  @UseGuards(OptionalJwtAuthGuard)
+  getAllPosts(@CurrentUser() user: any) {
+    return this.postsService.getAllPosts(user?.userId);
   }
 
   @Get("search")
-  getPostsBySearch(@Query("searchQuery") searchQuery?: string, @Query("tags") tags?: string) {
-    return this.postsService.getPostsBySearch(searchQuery, tags);
+  @UseGuards(OptionalJwtAuthGuard)
+  getPostsBySearch(
+    @Query("searchQuery") searchQuery: string | undefined,
+    @Query("tags") tags: string | undefined,
+    @CurrentUser() user: any
+  ) {
+    return this.postsService.getPostsBySearch(searchQuery, tags, user?.userId);
   }
 
   @Get("creator")
-  getPostsByCreator(@Query("id") id: string) {
-    return this.postsService.getPostsByCreator(id);
+  @UseGuards(OptionalJwtAuthGuard)
+  getPostsByCreator(@Query("id") id: string, @CurrentUser() user: any) {
+    return this.postsService.getPostsByCreator(id, user?.userId);
   }
 
   @Get("saved")
@@ -45,13 +53,18 @@ export class PostsController {
   }
 
   @Get()
-  getPosts(@Query("page", new DefaultValuePipe(1), ParseIntPipe) page: number) {
-    return this.postsService.getPosts(page);
+  @UseGuards(OptionalJwtAuthGuard)
+  getPosts(
+    @Query("page", new DefaultValuePipe(1), ParseIntPipe) page: number,
+    @CurrentUser() user: any
+  ) {
+    return this.postsService.getPosts(page, user?.userId);
   }
 
   @Get(":id")
-  getPost(@Param("id") id: string) {
-    return this.postsService.getPost(id);
+  @UseGuards(OptionalJwtAuthGuard)
+  getPost(@Param("id") id: string, @CurrentUser() user: any) {
+    return this.postsService.getPost(id, user?.userId);
   }
 
   @Post()
@@ -62,14 +75,18 @@ export class PostsController {
 
   @Patch(":id")
   @UseGuards(JwtAuthGuard)
-  updatePost(@Param("id") id: string, @Body() updatePostDto: UpdatePostDto) {
-    return this.postsService.updatePost(id, updatePostDto);
+  updatePost(
+    @Param("id") id: string,
+    @Body() updatePostDto: UpdatePostDto,
+    @CurrentUser() user: any
+  ) {
+    return this.postsService.updatePost(id, updatePostDto, user.userId);
   }
 
   @Delete(":id")
   @UseGuards(JwtAuthGuard)
-  deletePost(@Param("id") id: string) {
-    return this.postsService.deletePost(id);
+  deletePost(@Param("id") id: string, @CurrentUser() user: any) {
+    return this.postsService.deletePost(id, user.userId);
   }
 
   @Patch(":id/likePost")
@@ -86,13 +103,21 @@ export class PostsController {
 
   @Post(":id/addComment")
   @UseGuards(JwtAuthGuard)
-  addComment(@Param("id") id: string, @Body() addCommentDto: AddCommentDto) {
-    return this.postsService.addComment(id, addCommentDto);
+  addComment(
+    @Param("id") id: string,
+    @Body() addCommentDto: AddCommentDto,
+    @CurrentUser() user: any
+  ) {
+    return this.postsService.addComment(id, addCommentDto, user.userId);
   }
 
   @Delete(":id/:commentId")
   @UseGuards(JwtAuthGuard)
-  deleteComment(@Param("id") id: string, @Param("commentId") commentId: string) {
-    return this.postsService.deleteComment(id, commentId);
+  deleteComment(
+    @Param("id") id: string,
+    @Param("commentId") commentId: string,
+    @CurrentUser() user: any
+  ) {
+    return this.postsService.deleteComment(id, commentId, user.userId);
   }
 }

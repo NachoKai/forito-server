@@ -1,4 +1,4 @@
-import { IsArray, IsNotEmpty, IsObject, IsOptional, IsString } from "class-validator";
+import { IsArray, IsIn, IsNotEmpty, IsObject, IsOptional, IsString } from "class-validator";
 
 export class SelectedFileDto {
   @IsOptional()
@@ -29,6 +29,7 @@ export class CreatePostDto {
 
   @IsString()
   @IsOptional()
+  @IsIn(["public", "private"])
   privacy?: string;
 
   @IsArray()
