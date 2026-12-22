@@ -10,6 +10,7 @@ import { UpdateNotificationsDto } from "./dto/update-notifications.dto";
 import { LoginDto } from "../auth/dto/login.dto";
 import { SignupDto } from "../auth/dto/signup.dto";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
+import { CurrentUser } from "../auth/decorators/user.decorator";
 
 @Controller("user")
 export class UsersController {
@@ -53,22 +54,27 @@ export class UsersController {
 
   @Get(":id/notifications")
   @UseGuards(JwtAuthGuard)
-  getNotifications(@Param("id") id: string) {
-    return this.usersService.getNotifications(id);
+  getNotifications(@Param("id") id: string, @CurrentUser() user: any) {
+    return this.usersService.getNotifications(id, user?.userId);
   }
 
   @Patch(":id/addNotification")
   @UseGuards(JwtAuthGuard)
-  addNotification(@Param("id") id: string, @Body() addNotificationDto: AddNotificationDto) {
-    return this.usersService.addNotification(id, addNotificationDto);
+  addNotification(
+    @Param("id") id: string,
+    @Body() addNotificationDto: AddNotificationDto,
+    @CurrentUser() user: any
+  ) {
+    return this.usersService.addNotification(id, addNotificationDto, user?.userId);
   }
 
   @Patch(":id/updateNotifications")
   @UseGuards(JwtAuthGuard)
   updateNotifications(
     @Param("id") id: string,
-    @Body() updateNotificationsDto: UpdateNotificationsDto
+    @Body() updateNotificationsDto: UpdateNotificationsDto,
+    @CurrentUser() user: any
   ) {
-    return this.usersService.updateNotifications(id, updateNotificationsDto);
+    return this.usersService.updateNotifications(id, updateNotificationsDto, user?.userId);
   }
 }
